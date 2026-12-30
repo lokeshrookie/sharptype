@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SharpType — C# Typing Dojo for SDE Interviews</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#131a24; --panel2:#1a222e; --border:#232c38;
+    --text:#d6e2f0; --muted:#7c8a9c; --accent:#58d68d; --accent2:#4aa3ff;
+    --bad:#ff6b6b; --warn:#f1c40f; --cursor:#58d68d;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;}
+  code,.mono,textarea,.codebox,.hidden-input{font-family:'Consolas','Fira Code',monospace;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--panel);position:sticky;top:0;z-index:10;}
+  header h1{font-size:18px;margin:0;}
+  header h1 span{color:var(--accent);}
+  nav{display:flex;gap:6px;}
+  nav button{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;}
+  nav button.active{background:var(--accent2);color:#06121f;border-color:var(--accent2);font-weight:600;}
+  .layout{display:flex;min-height:calc(100vh - 56px);}
+  aside{width:280px;border-right:1px solid var(--border);background:var(--panel);padding:14px;overflow-y:auto;max-height:calc(100vh - 56px);}
+  main{flex:1;padding:22px;max-width:980px;}
+  .search{width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--panel2);color:var(--text);margin-bottom:10px;font-size:13px;}
+  .cat{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px;}
+  .item{padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px;margin-bottom:2px;display:flex;justify-content:space-between;color:var(--text);}
+  .item:hover{background:var(--panel2);}
+  .item.active{background:var(--panel2);border-left:3px solid var(--accent2);color:var(--accent2);}
+  .tag{font-size:10px;padding:1px 6px;border-radius:10px;background:var(--panel2);color:var(--muted);}
+  .tag.easy{color:var(--accent);} .tag.medium{color:var(--warn);} .tag.hard{color:var(--bad);}
+  h2{margin-top:0;}
+  .desc{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:14px;white-space:pre-line;}
+  .approaches{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+  .approaches button{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;}
+  .approaches button.active{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:600;}
+  .complexity{font-size:12px;color:var(--accent2);margin-bottom:10px;}
+  .codewrap{position:relative;}
+  .codebox{background:#0a0f16;border:1px solid var(--border);border-radius:8px;padding:18px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;outline:none;cursor:text;min-height:120px;}
+  .codebox .ch.correct{color:var(--accent);}
+  .codebox .ch.wrong{color:var(--bg);background:var(--bad);}
+  .codebox .ch.pending{color:#53607a;}
+  .codebox .ch.cursor{border-left:2px solid var(--cursor);animation:blink 1s step-end infinite;}
+  @keyframes blink{50%{border-color:transparent;}}
+  .hidden-input{position:absolute;opacity:0;pointer-events:none;}
+  .statsbar{display:flex;gap:18px;margin:14px 0;font-size:13px;color:var(--muted);flex-wrap:wrap;}
+  .statsbar b{color:var(--text);font-size:16px;}
+  .stat{background:var(--panel2);border:1px solid var(--border);padding:8px 14px;border-radius:8px;}
+  .actions{display:flex;gap:8px;margin-top:12px;}
+  .actions button{background:var(--accent2);color:#06121f;border:none;padding:9px 16px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;}
+  .actions button.ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+  .banner{text-align:center;padding:10px;border-radius:8px;margin-bottom:14px;font-weight:600;font-size:14px;}
+  .banner.win{background:rgba(88,214,141,.12);color:var(--accent);border:1px solid var(--accent);}
+  .progress{height:4px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:10px;}
+  .progress div{height:100%;background:var(--accent2);width:0%;}
+  .gamecard{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;}
+  .pill{display:inline-block;background:var(--bg);border:1px solid var(--border);padding:4px 10px;border-radius:14px;font-size:12px;margin-right:8px;color:var(--muted);}
+  .toplevel{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+  .bigbtn{flex:1;min-width:160px;background:var(--panel2);border:1px solid var(--border);padding:18px;border-radius:10px;cursor:pointer;text-align:left;}
+  .bigbtn:hover{border-color:var(--accent2);}
+  .bigbtn h3{margin:0 0 6px;color:var(--accent2);font-size:15px;}
+  .bigbtn p{margin:0;color:var(--muted);font-size:12.5px;}
+  .explain{background:var(--panel2);border-left:3px solid var(--accent2);padding:10px 14px;border-radius:6px;font-size:13px;color:var(--text);margin-bottom:14px;line-height:1.6;}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px;}
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:#2a3545;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sharp<span>Type</span> <small style="color:var(--muted);font-weight:400;font-size:12px;"> — C# typing practice for SDE / FAANG prep</small></h1>
+  <nav id="topnav"></nav>
+</header>
+
+<div class="layout">
+  <aside id="sidebar"></aside>
+  <main id="main"></main>
+</div>
+
+<footer>Built for daily reps: syntax muscle memory → algorithm fluency → interview speed.</footer>
+
+<script>
+/* =========================================================
+   DATA: C# SYNTAX LESSONS
+   ========================================================= */
+const LESSONS = [
+{id:"hello",cat:"Fundamentals",title:"Hello World & Console I/O",code:
+`// Every C# app needs a namespace to group related code
+using System; // brings in Console, basic types, etc.
+
+namespace SharpType
+{
+    class Program
+    {
+        // Main is the entry point — execution starts here
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Hello, FAANG!"); // prints a line + newline
+            Console.Write("No newline here"); // prints without newline
+            string name = Console.ReadLine(); // reads a line of user input
+            Console.WriteLine($"Hi, {name}!"); // string interpolation with $
+        }
+    }
+}`},
+{id:"vars",cat:"Fundamentals",title:"Variables & Data Types",code:
+`int age = 26;              // 32-bit signed integer
+long bigNum = 10000000000L; // 64-bit integer, L suffix required
+double price = 19.99;       // double-precision floating point
+float ratio = 3.14f;        // single-precision, f suffix required
+decimal money = 99.95m;     // high precision, used for currency, m suffix
+bool isActive = true;       // true or false
+char grade = 'A';           // single UTF-16 character, single quotes
+string city = "Hyderabad";  // sequence of chars, double quotes
+var inferred = 42;          // compiler infers the type (int here)
+const double PI = 3.14159;  // constant, cannot be reassigned
+int? nullableAge = null;    // nullable int using ? — can hold null`},
+{id:"ops",cat:"Fundamentals",title:"Operators",code:
+`int a = 10, b = 3;
+int sum = a + b;        // addition -> 13
+int diff = a - b;       // subtraction -> 7
+int prod = a * b;       // multiplication -> 30
+int quot = a / b;       // integer division -> 3 (truncates)
+int rem = a % b;        // modulo -> 1
+double real = (double)a / b; // cast to double for real division -> 3.333..
+
+bool cmp = a > b;       // relational: > < >= <= == !=
+bool logic = (a > 5) && (b < 5); // logical AND
+bool either = (a > 5) || (b > 5); // logical OR
+a += 5;                 // compound assignment -> a = a + 5
+a++;                    // post-increment
+++a;                    // pre-increment
+int ternary = (a > b) ? a : b; // ternary operator (condition) ? true : false`},
+{id:"ifelse",cat:"Fundamentals",title:"If / Else & Switch",code:
+`int score = 85;
+
+if (score >= 90)
+{
+    Console.WriteLine("Grade A"); // runs when condition is true
+}
+else if (score >= 75)
+{
+    Console.WriteLine("Grade B"); // checked only if the first failed
+}
+else
+{
+    Console.WriteLine("Grade C"); // fallback branch
+}
+
+// switch expression (modern C#) — concise pattern matching
+string result = score switch
+{
+    >= 90 => "A",   // pattern with relational operator
+    >= 75 => "B",
+    _ => "C"        // _ is the default case
+};`},
+{id:"forloop",cat:"Fundamentals",title:"For / While / Do-While Loops",code:
+`for (int i = 0; i < 5; i++)
+{
+    Console.WriteLine(i); // init; condition; increment
+}
+
+int n = 5;
+while (n > 0)        // checks condition before each iteration
+{
+    Console.WriteLine(n);
+    n--;
+}
+
+int m = 0;
+do
+{
+    Console.WriteLine(m); // runs at least once, condition checked after
+    m++;
+} while (m < 3);
+
+foreach (int x in new[] {1, 2, 3}) // iterates elements directly
+{
+    Console.WriteLine(x);
+}`},
+{id:"arrays",cat:"Collections",title:"Arrays",code:
+`int[] nums = new int[5];       // fixed-size array of 5 zeros
+int[] fixedVals = {1, 2, 3, 4}; // array literal
+nums[0] = 10;                   // zero-indexed assignment
+int first = nums[0];            // zero-indexed read
+int len = nums.Length;          // Length property, not a method
+
+int[,] grid = new int[3, 3];    // 2D array
+grid[1, 2] = 7;                 // row 1, column 2
+
+int[][] jagged = new int[2][];  // jagged array: array of arrays
+jagged[0] = new int[] {1, 2};
+jagged[1] = new int[] {3, 4, 5};
+
+Array.Sort(fixedVals);          // sorts in place, ascending
+Array.Reverse(fixedVals);       // reverses in place`},
+{id:"list",cat:"Collections",title:"List<T>",code:
+`using System.Collections.Generic;
+
+List<int> nums = new List<int>();  // dynamically resizable array
+nums.Add(1);                       // appends to the end
+nums.Add(2);
+nums.Insert(0, 99);                // inserts at index 0
+nums.Remove(2);                    // removes first occurrence of value 2
+nums.RemoveAt(0);                  // removes element at index 0
+bool has = nums.Contains(1);       // membership check -> true/false
+int idx = nums.IndexOf(1);         // returns index, or -1 if absent
+int count = nums.Count;            // Count property (not Length!)
+nums.Sort();                       // in-place ascending sort
+nums.Reverse();                    // in-place reverse
+
+List<int> copy = new List<int>(nums); // copy constructor`},
+{id:"dict",cat:"Collections",title:"Dictionary<K,V> & HashSet<T>",code:
+`using System.Collections.Generic;
+
+// Dictionary = hash map: O(1) average lookup/insert/delete
+Dictionary<string, int> freq = new Dictionary<string, int>();
+freq["a"] = 1;                       // add or overwrite key "a"
+freq["b"] = freq.GetValueOrDefault("b", 0) + 1; // safe default read
+
+if (freq.ContainsKey("a"))           // check key exists
+{
+    Console.WriteLine(freq["a"]);
+}
+
+if (freq.TryGetValue("c", out int val)) // safe lookup, no exception
+{
+    Console.WriteLine(val);
+}
+
+foreach (KeyValuePair<string, int> kv in freq) // iterate pairs
+{
+    Console.WriteLine($"{kv.Key}:{kv.Value}");
+}
+
+// HashSet = set: O(1) average membership test, no duplicates
+HashSet<int> seen = new HashSet<int>();
+seen.Add(5);                        // returns false if already present
+bool exists = seen.Contains(5);     // O(1) membership check`},
+{id:"strings",cat:"Collections",title:"String Methods",code:
+`string s = "LeetCode";
+
+int len = s.Length;                 // 8
+char c = s[0];                      // 'L', strings are indexable
+string lower = s.ToLower();         // "leetcode"
+string upper = s.ToUpper();         // "LEETCODE"
+bool starts = s.StartsWith("Lee");  // true
+string sub = s.Substring(0, 4);     // "Leet" (startIndex, length)
+int idx = s.IndexOf("Code");        // 4, or -1 if not found
+string[] parts = s.Split('e');      // splits on a char, returns array
+string joined = string.Join(",", parts); // reverse of Split
+
+// StringBuilder avoids O(n^2) cost from repeated string concatenation
+System.Text.StringBuilder sb = new System.Text.StringBuilder();
+sb.Append("Hello");
+sb.Append(' ');
+sb.Append("World");
+string result = sb.ToString();      // builds the final string once`},
+{id:"methods",cat:"Functions",title:"Methods",code:
+`// returnType MethodName(parameters)
+static int Add(int a, int b)
+{
+    return a + b; // returns an int to the caller
+}
+
+static void PrintTwice(string msg) // void = no return value
+{
+    Console.WriteLine(msg);
+    Console.WriteLine(msg);
+}
+
+static int Sum(params int[] nums) // params = variable number of args
+{
+    int total = 0;
+    foreach (int n in nums) total += n;
+    return total;
+}
+
+static void UpdateByRef(ref int x) // ref passes by reference, caller's var changes
+{
+    x *= 2;
+}
+
+static bool TryParseAge(string input, out int age) // out returns extra value
+{
+    return int.TryParse(input, out age);
+}`},
+{id:"classes",cat:"OOP",title:"Classes & Objects",code:
+`public class Employee
+{
+    // fields store the object's state
+    private string name;
+    private int salary;
+
+    // constructor runs when you create a new Employee
+    public Employee(string name, int salary)
+    {
+        this.name = name;     // 'this' refers to the current instance
+        this.salary = salary;
+    }
+
+    // property with get/set — controlled access to a field
+    public int Salary
+    {
+        get { return salary; }
+        set { salary = value < 0 ? 0 : value; } // 'value' is the incoming arg
+    }
+
+    // method operating on the object's own state
+    public void GiveRaise(int amount)
+    {
+        salary += amount;
+    }
+
+    public override string ToString() // override base Object method
+    {
+        return $"{name} earns {salary}";
+    }
+}
+
+Employee e = new Employee("Lokesh", 50000); // instantiate with 'new'
+e.GiveRaise(2000);`},
+{id:"inherit",cat:"OOP",title:"Inheritance & Polymorphism",code:
+`public class Animal
+{
+    public virtual string Speak() // virtual = can be overridden
+    {
+        return "...";
+    }
+}
+
+public class Dog : Animal // ':' means Dog inherits from Animal
+{
+    public override string Speak() // override replaces the base version
+    {
+        return "Woof!";
+    }
+}
+
+public class Cat : Animal
+{
+    public override string Speak()
+    {
+        return "Meow!";
+    }
+}
+
+Animal[] animals = { new Dog(), new Cat() };
+foreach (Animal a in animals)
+{
+    Console.WriteLine(a.Speak()); // polymorphism: correct override runs
+}`},
+{id:"interfaces",cat:"OOP",title:"Interfaces",code:
+`public interface IShape          // interface defines a contract, no implementation
+{
+    double Area();                // method signature only
+    double Perimeter();
+}
+
+public class Rectangle : IShape  // ':' here means "implements"
+{
+    private double w, h;
+    public Rectangle(double w, double h) { this.w = w; this.h = h; }
+
+    public double Area() => w * h;            // expression-bodied method
+    public double Perimeter() => 2 * (w + h);
+}
+
+public class Circle : IShape
+{
+    private double r;
+    public Circle(double r) { this.r = r; }
+
+    public double Area() => Math.PI * r * r;
+    public double Perimeter() => 2 * Math.PI * r;
+}
+
+List<IShape> shapes = new List<IShape> { new Rectangle(3, 4), new Circle(2) };
+foreach (IShape s in shapes)
+{
+    Console.WriteLine(s.Area()); // works for any type implementing IShape
+}`},
+{id:"exceptions",cat:"Advanced",title:"Exception Handling",code:
+`try
+{
+    int[] arr = new int[3];
+    Console.WriteLine(arr[5]);       // throws IndexOutOfRangeException
+}
+catch (IndexOutOfRangeException ex)  // catches a specific exception type
+{
+    Console.WriteLine($"Index error: {ex.Message}");
+}
+catch (Exception ex)                 // generic catch-all, placed last
+{
+    Console.WriteLine($"Unknown error: {ex.Message}");
+}
+finally
+{
+    Console.WriteLine("Always runs, error or not"); // cleanup code
+}
+
+// Throwing your own exception
+static void Validate(int age)
+{
+    if (age < 0)
+        throw new ArgumentException("Age cannot be negative"); // custom error
+}`},
+{id:"linq",cat:"Advanced",title:"LINQ Basics",code:
+`using System.Linq;
+
+List<int> nums = new List<int> {5, 3, 8, 1, 9, 2};
+
+var evens = nums.Where(n => n % 2 == 0);      // filter: lambda predicate
+var doubled = nums.Select(n => n * 2);        // map/transform each element
+var sorted = nums.OrderBy(n => n);            // ascending sort
+var top3 = nums.OrderByDescending(n => n).Take(3); // sort desc, take first 3
+int total = nums.Sum();                       // aggregate: sum
+int max = nums.Max();                         // aggregate: max
+bool any = nums.Any(n => n > 8);              // true if any element matches
+bool all = nums.All(n => n > 0);              // true if every element matches
+int first = nums.First(n => n > 5);           // first match (throws if none)
+int? firstOrNull = nums.FirstOrDefault(n => n > 100); // 0 if none found
+
+// chaining: filter then map then sort, lazily evaluated until enumerated
+var result = nums.Where(n => n > 2).Select(n => n * n).OrderBy(n => n).ToList();`},
+{id:"async",cat:"Advanced",title:"async / await",code:
+`using System.Threading.Tasks;
+
+// async methods return Task or Task<T>, never block the calling thread
+static async Task<string> FetchDataAsync()
+{
+    await Task.Delay(1000);     // await suspends here, frees the thread
+    return "data loaded";       // this becomes the Task<string>'s result
+}
+
+static async Task Main(string[] args) // Main can itself be async
+{
+    Console.WriteLine("Starting...");
+    string result = await FetchDataAsync(); // await unwraps the Task<string>
+    Console.WriteLine(result);
+
+    // running two async calls concurrently
+    Task<string> t1 = FetchDataAsync();
+    Task<string> t2 = FetchDataAsync();
+    await Task.WhenAll(t1, t2);  // waits for both to finish
+}`},
+{id:"generics",cat:"Advanced",title:"Generics",code:
+`// T is a placeholder type, filled in when the class/method is used
+public class Box<T>
+{
+    private T item;
+    public void Put(T newItem) { item = newItem; }
+    public T Get() { return item; }
+}
+
+Box<int> intBox = new Box<int>();   // T becomes int
+intBox.Put(42);
+
+Box<string> strBox = new Box<string>(); // T becomes string
+strBox.Put("hello");
+
+// generic method with a constraint: T must implement IComparable
+static T Max<T>(T a, T b) where T : IComparable<T>
+{
+    return a.CompareTo(b) > 0 ? a : b; // CompareTo returns >0 if a > b
+}
+
+int bigger = Max(3, 7);              // compiler infers T = int`},
+];
+
+/* =========================================================
+   DATA: LEETCODE PROBLEMS (multiple approaches each)
+   ========================================================= */
+const PROBLEMS = [
+{id:"twosum",cat:"Arrays & Hashing",difficulty:"easy",title:"Two Sum",
+ tags:["Array","HashMap"],
+ desc:"Given an array of integers nums and an integer target, return the indices of the two numbers that add up to target. Assume exactly one solution exists, and you may not use the same element twice.",
+ approaches:[
+  {name:"Brute Force", complexity:"Time O(n²) · Space O(1)", code:
+`public int[] TwoSum(int[] nums, int target)
+{
+    // Try every pair (i, j) and check if they sum to target
+    for (int i = 0; i < nums.Length; i++)
+    {
+        for (int j = i + 1; j < nums.Length; j++) // j starts after i, avoids reuse
+        {
+            if (nums[i] + nums[j] == target)
+            {
+                return new int[] { i, j }; // found the pair, return indices
+            }
+        }
+    }
+    return new int[] { -1, -1 }; // no solution found (per constraints, won't happen)
+}
+// Simple but slow: for every element we re-scan the rest of the array.`},
+  {name:"Optimal (Hash Map)", complexity:"Time O(n) · Space O(n)", code:
+`public int[] TwoSum(int[] nums, int target)
+{
+    // Map from value -> its index, built as we scan
+    Dictionary<int, int> seen = new Dictionary<int, int>();
+
+    for (int i = 0; i < nums.Length; i++)
+    {
+        int complement = target - nums[i]; // the value we still need
+
+        if (seen.ContainsKey(complement))   // O(1) check: have we seen it already?
+        {
+            return new int[] { seen[complement], i }; // earlier index, current index
+        }
+
+        seen[nums[i]] = i; // remember this value's index for future lookups
+    }
+    return new int[] { -1, -1 };
+}
+// One pass: each number is checked against everything seen so far, in O(1) per check.`}
+ ]},
+{id:"validparens",cat:"Stack",difficulty:"easy",title:"Valid Parentheses",
+ tags:["Stack","String"],
+ desc:"Given a string containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid: every opening bracket must be closed by the same type, in the correct order.",
+ approaches:[
+  {name:"Stack (Optimal)", complexity:"Time O(n) · Space O(n)", code:
+`public bool IsValid(string s)
+{
+    Stack<char> stack = new Stack<char>(); // holds unmatched opening brackets
+    Dictionary<char, char> pairs = new Dictionary<char, char>
+    {
+        { ')', '(' }, { ']', '[' }, { '}', '{' } // closing -> matching opening
+    };
+
+    foreach (char c in s)
+    {
+        if (pairs.ContainsValue(c)) // c is an opening bracket
+        {
+            stack.Push(c);          // remember it, expecting a future close
+        }
+        else if (pairs.ContainsKey(c)) // c is a closing bracket
+        {
+            if (stack.Count == 0 || stack.Pop() != pairs[c])
+            {
+                return false;        // nothing to match, or wrong type on top
+            }
+        }
+    }
+
+    return stack.Count == 0; // valid only if every opener got closed
+}
+// LIFO order of brackets maps perfectly onto a stack: last opened, first closed.`},
+  {name:"Counter trick (only '()' case)", complexity:"Time O(n) · Space O(1)", code:
+`// NOTE: this shortcut only works when the string has ONE bracket type, e.g. just '(' and ')'.
+// For multiple bracket types you need the stack approach above.
+public bool IsValidSingleType(string s)
+{
+    int balance = 0; // tracks open-minus-close count
+
+    foreach (char c in s)
+    {
+        if (c == '(') balance++;      // one more unmatched opener
+        else if (c == ')') balance--; // tries to close one
+
+        if (balance < 0) return false; // closed something that was never opened
+    }
+
+    return balance == 0; // every opener must be matched by the end
+}`}
+ ]},
+{id:"maxsubarray",cat:"Dynamic Programming",difficulty:"medium",title:"Maximum Subarray (Kadane's Algorithm)",
+ tags:["Array","DP","Divide and Conquer"],
+ desc:"Given an integer array nums, find the contiguous subarray (containing at least one number) which has the largest sum, and return that sum.",
+ approaches:[
+  {name:"Brute Force", complexity:"Time O(n²) · Space O(1)", code:
+`public int MaxSubArray(int[] nums)
+{
+    int best = int.MinValue; // smallest possible int, so any real sum beats it
+
+    for (int i = 0; i < nums.Length; i++)
+    {
+        int currentSum = 0;
+        for (int j = i; j < nums.Length; j++) // extend the subarray from i to j
+        {
+            currentSum += nums[j];
+            best = Math.Max(best, currentSum); // track the best sum seen so far
+        }
+    }
+    return best;
+}
+// Tries every possible (start, end) pair — correct but recomputes overlapping sums.`},
+  {name:"Kadane's Algorithm (Optimal DP)", complexity:"Time O(n) · Space O(1)", code:
+`public int MaxSubArray(int[] nums)
+{
+    int currentSum = nums[0];  // best sum ending exactly at current index
+    int bestSum = nums[0];     // best sum seen across the whole array so far
+
+    for (int i = 1; i < nums.Length; i++)
+    {
+        // Either extend the previous subarray, or start fresh at nums[i] —
+        // starting fresh wins when the running sum has gone negative.
+        currentSum = Math.Max(nums[i], currentSum + nums[i]);
+        bestSum = Math.Max(bestSum, currentSum); // update the global best
+    }
+
+    return bestSum;
+}
+// Classic DP: dp[i] = max(nums[i], dp[i-1] + nums[i]), rolled into two variables.`}
+ ]},
+{id:"climbstairs",cat:"Dynamic Programming",difficulty:"easy",title:"Climbing Stairs",
+ tags:["DP","Math","Fibonacci"],
+ desc:"You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps. In how many distinct ways can you climb to the top?",
+ approaches:[
+  {name:"Brute Force Recursion", complexity:"Time O(2ⁿ) · Space O(n)", code:
+`public int ClimbStairs(int n)
+{
+    if (n <= 2) return n; // base case: 1 step = 1 way, 2 steps = 2 ways
+
+    // Ways to reach n = ways to reach (n-1) + ways to reach (n-2)
+    return ClimbStairs(n - 1) + ClimbStairs(n - 2);
+}
+// Correct but recomputes the same sub-problems exponentially many times.`},
+  {name:"DP with Memoization", complexity:"Time O(n) · Space O(n)", code:
+`public int ClimbStairs(int n)
+{
+    Dictionary<int, int> memo = new Dictionary<int, int>(); // cache of solved sub-problems
+    return Helper(n, memo);
+}
+
+private int Helper(int n, Dictionary<int, int> memo)
+{
+    if (n <= 2) return n;
+    if (memo.ContainsKey(n)) return memo[n]; // already solved, reuse it
+
+    int result = Helper(n - 1, memo) + Helper(n - 2, memo);
+    memo[n] = result; // store before returning so future calls skip the work
+    return result;
+}
+// Same recursion, but each sub-problem is solved only once.`},
+  {name:"Optimized Iterative (O(1) space)", complexity:"Time O(n) · Space O(1)", code:
+`public int ClimbStairs(int n)
+{
+    if (n <= 2) return n;
+
+    int prev2 = 1; // ways to reach step (i-2)
+    int prev1 = 2; // ways to reach step (i-1)
+
+    for (int i = 3; i <= n; i++)
+    {
+        int current = prev1 + prev2; // ways to reach step i
+        prev2 = prev1;               // slide the window forward
+        prev1 = current;
+    }
+
+    return prev1;
+}
+// This is just Fibonacci — no need to store the whole table, two variables suffice.`}
+ ]},
+{id:"binarysearch",cat:"Binary Search",difficulty:"easy",title:"Binary Search",
+ tags:["Array","Binary Search"],
+ desc:"Given a sorted array of integers nums and an integer target, return the index of target if it exists, otherwise return -1. Must run in O(log n) time.",
+ approaches:[
+  {name:"Linear Scan (Naive)", complexity:"Time O(n) · Space O(1)", code:
+`public int Search(int[] nums, int target)
+{
+    for (int i = 0; i < nums.Length; i++) // checks every element in order
+    {
+        if (nums[i] == target) return i;
+    }
+    return -1;
+}
+// Ignores the fact the array is sorted — works, but misses the O(log n) requirement.`},
+  {name:"Binary Search (Optimal)", complexity:"Time O(log n) · Space O(1)", code:
+`public int Search(int[] nums, int target)
+{
+    int left = 0, right = nums.Length - 1; // search window, inclusive both ends
+
+    while (left <= right)
+    {
+        int mid = left + (right - left) / 2; // avoids overflow vs (left+right)/2
+
+        if (nums[mid] == target)
+        {
+            return mid;                      // found it
+        }
+        else if (nums[mid] < target)
+        {
+            left = mid + 1;                  // target is in the right half
+        }
+        else
+        {
+            right = mid - 1;                 // target is in the left half
+        }
+    }
+
+    return -1; // left > right means the window is empty — target isn't present
+}
+// Each comparison halves the search space, giving logarithmic time.`}
+ ]},
+{id:"besttime",cat:"Arrays & Hashing",difficulty:"easy",title:"Best Time to Buy and Sell Stock",
+ tags:["Array","Greedy","DP"],
+ desc:"You are given an array prices where prices[i] is the price of a stock on day i. Choose a single day to buy and a different later day to sell, to maximize profit. Return the max profit, or 0 if no profit is possible.",
+ approaches:[
+  {name:"Brute Force", complexity:"Time O(n²) · Space O(1)", code:
+`public int MaxProfit(int[] prices)
+{
+    int maxProfit = 0;
+
+    for (int i = 0; i < prices.Length; i++)       // every possible buy day
+    {
+        for (int j = i + 1; j < prices.Length; j++) // every later sell day
+        {
+            int profit = prices[j] - prices[i];
+            maxProfit = Math.Max(maxProfit, profit);
+        }
+    }
+    return maxProfit;
+}
+// Checks every buy/sell pair — correct, but redundant since j doesn't need i's history.`},
+  {name:"One Pass (Optimal)", complexity:"Time O(n) · Space O(1)", code:
+`public int MaxProfit(int[] prices)
+{
+    int minPriceSoFar = int.MaxValue; // the cheapest buy price seen up to now
+    int maxProfit = 0;
+
+    foreach (int price in prices)
+    {
+        if (price < minPriceSoFar)
+        {
+            minPriceSoFar = price;           // found a new best day to buy
+        }
+        else
+        {
+            int profit = price - minPriceSoFar; // sell today vs the best buy so far
+            maxProfit = Math.Max(maxProfit, profit);
+        }
+    }
+
+    return maxProfit;
+}
+// Track the lowest price seen so far; at each day ask "what if I sold today?"`}
+ ]},
+{id:"groupanagrams",cat:"Arrays & Hashing",difficulty:"medium",title:"Group Anagrams",
+ tags:["Array","Hash Map","String","Sorting"],
+ desc:"Given an array of strings strs, group the anagrams together. You can return the answer in any order.",
+ approaches:[
+  {name:"Brute Force (Compare All Pairs)", complexity:"Time O(n² · k log k) · Space O(n)", code:
+`public List<List<string>> GroupAnagrams(string[] strs)
+{
+    List<List<string>> groups = new List<List<string>>();
+    bool[] used = new bool[strs.Length]; // marks strings already placed in a group
+
+    for (int i = 0; i < strs.Length; i++)
+    {
+        if (used[i]) continue;              // already grouped, skip
+
+        List<string> group = new List<string> { strs[i] };
+        used[i] = true;
+
+        for (int j = i + 1; j < strs.Length; j++)
+        {
+            if (!used[j] && IsAnagram(strs[i], strs[j]))
+            {
+                group.Add(strs[j]);
+                used[j] = true;
+            }
+        }
+        groups.Add(group);
+    }
+    return groups;
+}
+
+private bool IsAnagram(string a, string b)
+{
+    char[] ca = a.ToCharArray(); char[] cb = b.ToCharArray();
+    Array.Sort(ca); Array.Sort(cb);           // sort both, compare char-by-char
+    return new string(ca) == new string(cb);
+}
+// Compares every string against every other string — quadratic in the input size.`},
+  {name:"Hash Map with Sorted Key (Optimal)", complexity:"Time O(n · k log k) · Space O(n · k)", code:
+`public List<List<string>> GroupAnagrams(string[] strs)
+{
+    // Key insight: anagrams share the same sorted character sequence
+    Dictionary<string, List<string>> groups = new Dictionary<string, List<string>>();
+
+    foreach (string s in strs)
+    {
+        char[] chars = s.ToCharArray();
+        Array.Sort(chars);                 // "eat" and "tea" both sort to "aet"
+        string key = new string(chars);
+
+        if (!groups.ContainsKey(key))
+        {
+            groups[key] = new List<string>();
+        }
+        groups[key].Add(s);                // bucket this word under its sorted key
+    }
+
+    return groups.Values.ToList();          // each bucket is one anagram group
+}
+// One pass over the words; the sorted string acts as a canonical hash-map key.`}
+ ]},
+{id:"numislands",cat:"Graphs",difficulty:"medium",title:"Number of Islands",
+ tags:["Graph","BFS","DFS","Matrix"],
+ desc:"Given an m x n 2D binary grid which represents a map of '1's (land) and '0's (water), return the number of islands. An island is surrounded by water and formed by connecting adjacent lands horizontally or vertically.",
+ approaches:[
+  {name:"DFS (Recursive Flood Fill)", complexity:"Time O(m·n) · Space O(m·n) worst case", code:
+`public int NumIslands(char[][] grid)
+{
+    if (grid == null || grid.Length == 0) return 0;
+    int rows = grid.Length, cols = grid[0].Length;
+    int islands = 0;
+
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (grid[r][c] == '1')      // found an unvisited piece of land
+            {
+                islands++;               // this starts a brand new island
+                Sink(grid, r, c, rows, cols); // mark the whole island as visited
+            }
+        }
+    }
+    return islands;
+}
+
+private void Sink(char[][] grid, int r, int c, int rows, int cols)
+{
+    // out of bounds or already water/visited -> stop recursing
+    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != '1') return;
+
+    grid[r][c] = '0'; // mark visited by "sinking" the land
+
+    Sink(grid, r + 1, c, rows, cols); // explore all 4 directions
+    Sink(grid, r - 1, c, rows, cols);
+    Sink(grid, r, c + 1, rows, cols);
+    Sink(grid, r, c - 1, rows, cols);
+}
+// Each new land cell triggers a flood fill that consumes its entire island.`},
+  {name:"BFS (Iterative, Queue-Based)", complexity:"Time O(m·n) · Space O(min(m,n))", code:
+`public int NumIslands(char[][] grid)
+{
+    if (grid == null || grid.Length == 0) return 0;
+    int rows = grid.Length, cols = grid[0].Length;
+    int islands = 0;
+    int[][] dirs = new int[][] { new[]{1,0}, new[]{-1,0}, new[]{0,1}, new[]{0,-1} };
+
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (grid[r][c] != '1') continue;
+
+            islands++;
+            Queue<(int, int)> queue = new Queue<(int, int)>();
+            queue.Enqueue((r, c));
+            grid[r][c] = '0'; // mark visited immediately on enqueue
+
+            while (queue.Count > 0)
+            {
+                var (cr, cc) = queue.Dequeue();
+                foreach (var d in dirs)
+                {
+                    int nr = cr + d[0], nc = cc + d[1];
+                    if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && grid[nr][nc] == '1')
+                    {
+                        grid[nr][nc] = '0';   // mark visited before enqueueing (avoids dupes)
+                        queue.Enqueue((nr, nc));
+                    }
+                }
+            }
+        }
+    }
+    return islands;
+}
+// Avoids recursion depth issues on huge grids — uses an explicit queue instead of the call stack.`}
+ ]},
+{id:"topkfreq",cat:"Heap",difficulty:"medium",title:"Top K Frequent Elements",
+ tags:["Array","Hash Map","Heap","Bucket Sort"],
+ desc:"Given an integer array nums and an integer k, return the k most frequent elements. You may return the answer in any order.",
+ approaches:[
+  {name:"Sort by Frequency", complexity:"Time O(n log n) · Space O(n)", code:
+`public int[] TopKFrequent(int[] nums, int k)
+{
+    Dictionary<int, int> freq = new Dictionary<int, int>();
+    foreach (int n in nums)
+    {
+        freq[n] = freq.GetValueOrDefault(n, 0) + 1; // count occurrences
+    }
+
+    // Sort all unique numbers by frequency, descending
+    var sorted = freq.OrderByDescending(kv => kv.Value).Select(kv => kv.Key);
+
+    return sorted.Take(k).ToArray(); // first k are the most frequent
+}
+// Simple and readable, but sorting the whole frequency map is more work than needed.`},
+  {name:"Min-Heap of size k (Optimal)", complexity:"Time O(n log k) · Space O(n)", code:
+`public int[] TopKFrequent(int[] nums, int k)
+{
+    Dictionary<int, int> freq = new Dictionary<int, int>();
+    foreach (int n in nums)
+    {
+        freq[n] = freq.GetValueOrDefault(n, 0) + 1;
+    }
+
+    // Min-heap keyed by frequency; keep at most k elements inside it
+    PriorityQueue<int, int> minHeap = new PriorityQueue<int, int>();
+
+    foreach (var kv in freq)
+    {
+        minHeap.Enqueue(kv.Key, kv.Value);   // priority = frequency (lowest first)
+        if (minHeap.Count > k)
+        {
+            minHeap.Dequeue();                // evict the current least-frequent item
+        }
+    }
+
+    int[] result = new int[k];
+    for (int i = k - 1; i >= 0; i--)
+    {
+        result[i] = minHeap.Dequeue();         // heap pops smallest freq first, fill from the back
+    }
+    return result;
+}
+// We never need to fully sort n items — only maintain the best k seen so far.`}
+ ]},
+{id:"courseschedule",cat:"Graphs",difficulty:"medium",title:"Course Schedule",
+ tags:["Graph","Topological Sort","BFS","Cycle Detection"],
+ desc:"There are numCourses labeled 0 to numCourses-1. Given prerequisites[i] = [a, b] meaning you must take course b before course a, return true if you can finish all courses (i.e. there is no cycle).",
+ approaches:[
+  {name:"DFS Cycle Detection", complexity:"Time O(V+E) · Space O(V+E)", code:
+`public bool CanFinish(int numCourses, int[][] prerequisites)
+{
+    List<int>[] graph = new List<int>[numCourses];
+    for (int i = 0; i < numCourses; i++) graph[i] = new List<int>();
+    foreach (var p in prerequisites)
+    {
+        graph[p[0]].Add(p[1]); // course p[0] depends on course p[1]
+    }
+
+    // 0 = unvisited, 1 = visiting (on current DFS path), 2 = fully done
+    int[] state = new int[numCourses];
+
+    for (int i = 0; i < numCourses; i++)
+    {
+        if (state[i] == 0 && HasCycle(i, graph, state))
+        {
+            return false; // a cycle means these courses can never be finished
+        }
+    }
+    return true;
+}
+
+private bool HasCycle(int node, List<int>[] graph, int[] state)
+{
+    state[node] = 1; // mark as "currently being explored"
+
+    foreach (int next in graph[node])
+    {
+        if (state[next] == 1) return true;              // back-edge found -> cycle
+        if (state[next] == 0 && HasCycle(next, graph, state)) return true;
+    }
+
+    state[node] = 2; // fully explored, safe forever
+    return false;
+}
+// Revisiting a node that's still "in progress" on the same path means a cycle exists.`},
+  {name:"BFS (Kahn's Topological Sort)", complexity:"Time O(V+E) · Space O(V+E)", code:
+`public bool CanFinish(int numCourses, int[][] prerequisites)
+{
+    List<int>[] graph = new List<int>[numCourses];
+    int[] inDegree = new int[numCourses]; // how many prerequisites each course has
+
+    for (int i = 0; i < numCourses; i++) graph[i] = new List<int>();
+    foreach (var p in prerequisites)
+    {
+        graph[p[1]].Add(p[0]); // p[1] -> p[0]: finishing p[1] unlocks p[0]
+        inDegree[p[0]]++;
+    }
+
+    Queue<int> queue = new Queue<int>();
+    for (int i = 0; i < numCourses; i++)
+    {
+        if (inDegree[i] == 0) queue.Enqueue(i); // courses with no prerequisites can start now
+    }
+
+    int completed = 0;
+    while (queue.Count > 0)
+    {
+        int course = queue.Dequeue();
+        completed++;
+
+        foreach (int next in graph[course])
+        {
+            inDegree[next]--;                 // one prerequisite just got satisfied
+            if (inDegree[next] == 0)
+            {
+                queue.Enqueue(next);            // next course is now unblocked
+            }
+        }
+    }
+
+    return completed == numCourses; // if not all courses got processed, a cycle blocked some
+}
+// Classic topological sort: repeatedly remove nodes with no remaining dependencies.`}
+ ]},
+{id:"lru",cat:"Design",difficulty:"medium",title:"LRU Cache",
+ tags:["Design","Hash Map","Doubly Linked List"],
+ desc:"Design a data structure for a Least Recently Used (LRU) cache that supports Get(key) and Put(key, value) in O(1) average time, evicting the least recently used item when capacity is exceeded.",
+ approaches:[
+  {name:"Naive List-Based", complexity:"Time O(n) per op · Space O(capacity)", code:
+`public class LRUCache
+{
+    private int capacity;
+    private List<(int key, int value)> order = new List<(int, int)>(); // front = most recent
+
+    public LRUCache(int capacity) { this.capacity = capacity; }
+
+    public int Get(int key)
+    {
+        for (int i = 0; i < order.Count; i++)      // linear scan to find the key
+        {
+            if (order[i].key == key)
+            {
+                var item = order[i];
+                order.RemoveAt(i);                  // O(n) removal from the middle
+                order.Insert(0, item);               // move to front = most recently used
+                return item.value;
+            }
+        }
+        return -1;
+    }
+
+    public void Put(int key, int value)
+    {
+        for (int i = 0; i < order.Count; i++)
+        {
+            if (order[i].key == key) { order.RemoveAt(i); break; } // remove old entry
+        }
+        if (order.Count >= capacity)
+        {
+            order.RemoveAt(order.Count - 1);         // evict least recently used (back)
+        }
+        order.Insert(0, (key, value));                // insert as most recently used
+    }
+}
+// Correct but every Get/Put can cost O(n) due to the linear scan and shifting.`},
+  {name:"HashMap + Doubly Linked List (Optimal)", complexity:"Time O(1) per op · Space O(capacity)", code:
+`public class LRUCache
+{
+    private class Node
+    {
+        public int Key, Value;
+        public Node Prev, Next;
+        public Node(int k, int v) { Key = k; Value = v; }
+    }
+
+    private int capacity;
+    private Dictionary<int, Node> map = new Dictionary<int, Node>(); // key -> node, O(1) lookup
+    private Node head, tail; // head.Next = most recently used, tail.Prev = least recently used
+
+    public LRUCache(int capacity)
+    {
+        this.capacity = capacity;
+        head = new Node(0, 0);                  // dummy sentinel nodes simplify edge cases
+        tail = new Node(0, 0);
+        head.Next = tail;
+        tail.Prev = head;
+    }
+
+    private void Remove(Node n)
+    {
+        n.Prev.Next = n.Next;    // unlink n from its neighbors in O(1)
+        n.Next.Prev = n.Prev;
+    }
+
+    private void InsertAtFront(Node n)
+    {
+        n.Next = head.Next;      // splice n in right after the sentinel head
+        n.Prev = head;
+        head.Next.Prev = n;
+        head.Next = n;
+    }
+
+    public int Get(int key)
+    {
+        if (!map.ContainsKey(key)) return -1;
+
+        Node n = map[key];
+        Remove(n);
+        InsertAtFront(n);        // touching an item makes it most recently used
+        return n.Value;
+    }
+
+    public void Put(int key, int value)
+    {
+        if (map.ContainsKey(key))
+        {
+            Remove(map[key]);     // drop the stale node, we'll reinsert fresh
+        }
+
+        Node n = new Node(key, value);
+        map[key] = n;
+        InsertAtFront(n);
+
+        if (map.Count > capacity)
+        {
+            Node lru = tail.Prev;  // the real least-recently-used node (before sentinel tail)
+            Remove(lru);
+            map.Remove(lru.Key);
+        }
+    }
+}
+// Dictionary gives O(1) key lookup; doubly linked list gives O(1) reordering — together, O(1) everything.`}
+ ]},
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  view: "home",        // home | lessons | leetcode | games
+  lessonId: LESSONS[0].id,
+  problemId: PROBLEMS[0].id,
+  approachIdx: 0,
+  gameMode: null,
+  search: "",
+};
+
+function fmtPct(n){ return isFinite(n) ? n.toFixed(1) : "0.0"; }
+
+/* =========================================================
+   TYPING ENGINE
+   ========================================================= */
+function mountTypingEngine(container, codeStr, onComplete){
+  const typed = { text: "", startTime: null, errors: 0, finished:false };
+
+  const codebox = document.createElement("div");
+  codebox.className = "codebox";
+  codebox.tabIndex = 0;
+
+  const input = document.createElement("textarea");
+  input.className = "hidden-input";
+  input.setAttribute("autocomplete","off");
+  input.setAttribute("autocapitalize","off");
+  input.setAttribute("spellcheck","false");
+
+  const statsBar = document.createElement("div");
+  statsBar.className = "statsbar";
+
+  const progress = document.createElement("div");
+  progress.className = "progress";
+  const progressFill = document.createElement("div");
+  progress.appendChild(progressFill);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const resetBtn = document.createElement("button");
+  resetBtn.className = "ghost";
+  resetBtn.textContent = "Restart";
+  actions.appendChild(resetBtn);
+
+  const banner = document.createElement("div");
+
+  function render(){
+    codebox.innerHTML = "";
+    for(let i=0;i<codeStr.length;i++){
+      const span = document.createElement("span");
+      span.className = "ch";
+      const ch = codeStr[i];
+      if(i < typed.text.length){
+        span.classList.add(typed.text[i] === ch ? "correct" : "wrong");
+      } else {
+        span.classList.add("pending");
+      }
+      if(i === typed.text.length) span.classList.add("cursor");
+      span.textContent = ch === "\n" ? "\n" : ch;
+      codebox.appendChild(span);
+    }
+    const pct = Math.min(100, (typed.text.length / codeStr.length) * 100);
+    progressFill.style.width = pct + "%";
+    updateStats();
+  }
+
+  function updateStats(){
+    let elapsedMin = typed.startTime ? (Date.now() - typed.startTime) / 60000 : 0;
+    if(elapsedMin <= 0) elapsedMin = 1/60000;
+    const correctChars = [...typed.text].filter((c,i)=> c === codeStr[i]).length;
+    const wpm = (correctChars / 5) / elapsedMin;
+    const acc = typed.text.length ? (correctChars / typed.text.length) * 100 : 100;
+    statsBar.innerHTML = `
+      <div class="stat">WPM <b>${fmtPct(wpm)}</b></div>
+      <div class="stat">Accuracy <b>${fmtPct(acc)}%</b></div>
+      <div class="stat">Typed <b>${typed.text.length}</b>/${codeStr.length}</div>
+      <div class="stat">Errors <b>${typed.errors}</b></div>
+    `;
+    return {wpm, acc};
+  }
+
+  function handleInput(e){
+    if(typed.finished) return;
+    if(!typed.startTime) typed.startTime = Date.now();
+
+    const val = input.value;
+    if(val.length > typed.text.length){
+      const newChar = val[val.length-1];
+      if(newChar !== codeStr[typed.text.length]) typed.errors++;
+    }
+    typed.text = val;
+
+    if(typed.text.length >= codeStr.length){
+      typed.text = typed.text.slice(0, codeStr.length);
+      typed.finished = true;
+      input.blur();
+      const stats = updateStats();
+      banner.className = "banner win";
+      banner.textContent = `Complete! ${fmtPct(stats.wpm)} WPM · ${fmtPct(stats.acc)}% accuracy`;
+      if(onComplete) onComplete(stats);
+    }
+    render();
+  }
+
+  input.addEventListener("input", handleInput);
+  input.addEventListener("keydown", (e)=>{
+    if(e.key === "Tab"){ e.preventDefault(); input.value += "    "; handleInput(); }
+  });
+  codebox.addEventListener("click", ()=> input.focus());
+  resetBtn.addEventListener("click", ()=>{
+    typed.text=""; typed.startTime=null; typed.errors=0; typed.finished=false;
+    input.value=""; banner.textContent=""; banner.className="";
+    render(); input.focus();
+  });
+
+  const wrap = document.createElement("div");
+  wrap.className = "codewrap";
+  wrap.appendChild(codebox);
+  wrap.appendChild(input);
+
+  container.appendChild(banner);
+  container.appendChild(wrap);
+  container.appendChild(progress);
+  container.appendChild(statsBar);
+  container.appendChild(actions);
+
+  render();
+  setTimeout(()=> input.focus(), 50);
+
+  return { focus: ()=>input.focus() };
+}
+
+/* =========================================================
+   RENDERING: NAV
+   ========================================================= */
+function renderTopNav(){
+  const nav = document.getElementById("topnav");
+  const tabs = [
+    {id:"home", label:"Home"},
+    {id:"lessons", label:"Typing Lessons"},
+    {id:"leetcode", label:"LeetCode Practice"},
+    {id:"games", label:"Games"},
+  ];
+  nav.innerHTML = "";
+  tabs.forEach(t=>{
+    const b = document.createElement("button");
+    b.textContent = t.label;
+    if(state.view === t.id) b.classList.add("active");
+    b.onclick = ()=>{ state.view = t.id; renderAll(); };
+    nav.appendChild(b);
+  });
+}
+
+/* =========================================================
+   RENDERING: SIDEBAR
+   ========================================================= */
+function renderSidebar(){
+  const sb = document.getElementById("sidebar");
+  sb.innerHTML = "";
+
+  if(state.view === "lessons"){
+    const search = document.createElement("input");
+    search.className = "search";
+    search.placeholder = "Search lessons...";
+    search.value = state.search;
+    search.oninput = (e)=>{ state.search = e.target.value; renderSidebar(); };
+    sb.appendChild(search);
+
+    const cats = [...new Set(LESSONS.map(l=>l.cat))];
+    cats.forEach(cat=>{
+      const items = LESSONS.filter(l=>l.cat===cat && l.title.toLowerCase().includes(state.search.toLowerCase()));
+      if(!items.length) return;
+      const h = document.createElement("div"); h.className="cat"; h.textContent=cat;
+      sb.appendChild(h);
+      items.forEach(l=>{
+        const d = document.createElement("div");
+        d.className = "item" + (l.id===state.lessonId ? " active":"");
+        d.textContent = l.title;
+        d.onclick = ()=>{ state.lessonId = l.id; renderAll(); };
+        sb.appendChild(d);
+      });
+    });
+  }
+
+  if(state.view === "leetcode"){
+    const search = document.createElement("input");
+    search.className = "search";
+    search.placeholder = "Search problems...";
+    search.value = state.search;
+    search.oninput = (e)=>{ state.search = e.target.value; renderSidebar(); };
+    sb.appendChild(search);
+
+    const cats = [...new Set(PROBLEMS.map(p=>p.cat))];
+    cats.forEach(cat=>{
+      const items = PROBLEMS.filter(p=>p.cat===cat && p.title.toLowerCase().includes(state.search.toLowerCase()));
+      if(!items.length) return;
+      const h = document.createElement("div"); h.className="cat"; h.textContent=cat;
+      sb.appendChild(h);
+      items.forEach(p=>{
+        const d = document.createElement("div");
+        d.className = "item" + (p.id===state.problemId ? " active":"");
+        const titleSpan = document.createElement("span"); titleSpan.textContent = p.title;
+        const tagSpan = document.createElement("span"); tagSpan.className = "tag " + p.difficulty; tagSpan.textContent = p.difficulty;
+        d.appendChild(titleSpan); d.appendChild(tagSpan);
+        d.onclick = ()=>{ state.problemId = p.id; state.approachIdx = 0; renderAll(); };
+        sb.appendChild(d);
+      });
+    });
+  }
+
+  if(state.view === "home" || state.view === "games"){
+    sb.innerHTML = `<div class="cat">Stats</div>
+      <div class="item">Lessons available: ${LESSONS.length}</div>
+      <div class="item">LeetCode problems: ${PROBLEMS.length}</div>
+      <div class="item">Total code approaches: ${PROBLEMS.reduce((a,p)=>a+p.approaches.length,0)}</div>`;
+  }
+}
+
+/* =========================================================
+   RENDERING: MAIN — HOME
+   ========================================================= */
+function renderHome(){
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  const h = document.createElement("h2"); h.textContent = "Build syntax muscle memory. Then build interview speed.";
+  main.appendChild(h);
+  const p = document.createElement("div"); p.className="desc";
+  p.textContent = "Type real C# syntax with inline comments until it's automatic, then type full LeetCode solutions — brute force through optimized — so the patterns and the language stick together.";
+  main.appendChild(p);
+
+  const grid = document.createElement("div"); grid.className="toplevel";
+  const cards = [
+    {id:"lessons", h:"Typing Lessons", d:"C# fundamentals: variables, loops, OOP, LINQ, async/await — every line explained in comments as you type it."},
+    {id:"leetcode", h:"LeetCode Practice", d:"Brute force → optimal → most optimized, in C#, with complexity analysis and inline reasoning for every line."},
+    {id:"games", h:"Speed Games", d:"60-second sprints and endless zen mode to push your WPM and accuracy on real code."},
+  ];
+  cards.forEach(c=>{
+    const b = document.createElement("div"); b.className="bigbtn";
+    b.innerHTML = `<h3>${c.h} →</h3><p>${c.d}</p>`;
+    b.onclick = ()=>{ state.view = c.id; renderAll(); };
+    grid.appendChild(b);
+  });
+  main.appendChild(grid);
+}
+
+/* =========================================================
+   RENDERING: MAIN — LESSONS
+   ========================================================= */
+function renderLessons(){
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  const lesson = LESSONS.find(l=>l.id===state.lessonId) || LESSONS[0];
+
+  const h = document.createElement("h2"); h.textContent = lesson.title;
+  main.appendChild(h);
+  const cat = document.createElement("div"); cat.className="pill"; cat.textContent = lesson.cat;
+  main.appendChild(cat);
+
+  const engineHost = document.createElement("div");
+  engineHost.style.marginTop = "14px";
+  main.appendChild(engineHost);
+  mountTypingEngine(engineHost, lesson.code);
+}
+
+/* =========================================================
+   RENDERING: MAIN — LEETCODE
+   ========================================================= */
+function renderLeetcode(){
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  const problem = PROBLEMS.find(p=>p.id===state.problemId) || PROBLEMS[0];
+
+  const h = document.createElement("h2"); h.textContent = problem.title;
+  main.appendChild(h);
+
+  const pillRow = document.createElement("div");
+  const diffTag = document.createElement("span"); diffTag.className="tag "+problem.difficulty; diffTag.textContent=problem.difficulty;
+  pillRow.appendChild(diffTag);
+  problem.tags.forEach(t=>{ const s=document.createElement("span"); s.className="pill"; s.textContent=t; pillRow.appendChild(s); });
+  main.appendChild(pillRow);
+
+  const desc = document.createElement("div"); desc.className="desc"; desc.textContent = problem.desc;
+  main.appendChild(desc);
+
+  const approachBar = document.createElement("div"); approachBar.className="approaches";
+  problem.approaches.forEach((a,i)=>{
+    const b = document.createElement("button");
+    b.textContent = a.name;
+    if(i===state.approachIdx) b.classList.add("active");
+    b.onclick = ()=>{ state.approachIdx = i; renderMain(); };
+    approachBar.appendChild(b);
+  });
+  main.appendChild(approachBar);
+
+  const approach = problem.approaches[state.approachIdx] || problem.approaches[0];
+  const complexity = document.createElement("div"); complexity.className="complexity"; complexity.textContent = approach.complexity;
+  main.appendChild(complexity);
+
+  const engineHost = document.createElement("div");
+  main.appendChild(engineHost);
+  mountTypingEngine(engineHost, approach.code);
+}
+
+/* =========================================================
+   RENDERING: MAIN — GAMES
+   ========================================================= */
+let gameTimer = null;
+function renderGames(){
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  const h = document.createElement("h2"); h.textContent = "Speed Games";
+  main.appendChild(h);
+
+  if(!state.gameMode){
+    const grid = document.createElement("div"); grid.className="toplevel";
+    const modes = [
+      {id:"sprint60", h:"60-Second Sprint", d:"Random C# snippets, as many as you can type correctly in 60 seconds. Final WPM + accuracy score."},
+      {id:"zen", h:"Zen Mode", d:"No timer, no pressure — endless random snippets to type at your own pace."},
+      {id:"boss", h:"Boss Battle", d:"Type a full LeetCode optimal solution before the clock runs out. Harder snippets, tighter timer."},
+    ];
+    modes.forEach(m=>{
+      const b = document.createElement("div"); b.className="bigbtn";
+      b.innerHTML = `<h3>${m.h} →</h3><p>${m.d}</p>`;
+      b.onclick = ()=>{ state.gameMode = m.id; renderMain(); };
+      grid.appendChild(b);
+    });
+    main.appendChild(grid);
+    return;
+  }
+
+  const backBtn = document.createElement("button");
+  backBtn.className = "ghost"; backBtn.textContent = "← Back to games";
+  backBtn.style.marginBottom = "14px";
+  backBtn.onclick = ()=>{ state.gameMode = null; if(gameTimer) clearInterval(gameTimer); renderMain(); };
+  main.appendChild(backBtn);
+
+  const card = document.createElement("div"); card.className="gamecard";
+  main.appendChild(card);
+
+  if(state.gameMode === "sprint60"){
+    runSprint(card, 60, LESSONS.map(l=>l.code));
+  } else if(state.gameMode === "zen"){
+    runZen(card, LESSONS.map(l=>l.code));
+  } else if(state.gameMode === "boss"){
+    const bossSnips = PROBLEMS.map(p=>p.approaches[p.approaches.length-1].code);
+    runSprint(card, 90, bossSnips, true);
+  }
+}
+
+function pickRandom(arr, exclude){
+  let choice;
+  do { choice = arr[Math.floor(Math.random()*arr.length)]; } while(arr.length>1 && choice===exclude);
+  return choice;
+}
+
+function runSprint(card, seconds, pool, isBoss){
+  let timeLeft = seconds;
+  let totalCorrectChars = 0, totalTyped = 0, snippetsDone = 0;
+  let current = pickRandom(pool);
+
+  const timerEl = document.createElement("div");
+  timerEl.className = "banner win";
+  card.appendChild(timerEl);
+
+  const bodyHost = document.createElement("div");
+  card.appendChild(bodyHost);
+
+  function updateTimerLabel(){
+    timerEl.textContent = `⏱ ${timeLeft}s left · Snippets completed: ${snippetsDone}`;
+  }
+  updateTimerLabel();
+
+  function loadSnippet(){
+    bodyHost.innerHTML = "";
+    mountTypingEngine(bodyHost, current, (stats)=>{
+      snippetsDone++;
+      totalCorrectChars += Math.round((stats.acc/100) * current.length);
+      totalTyped += current.length;
+      if(timeLeft > 0){
+        current = pickRandom(pool, current);
+        setTimeout(loadSnippet, 500);
+      }
+    });
+  }
+  loadSnippet();
+
+  if(gameTimer) clearInterval(gameTimer);
+  gameTimer = setInterval(()=>{
+    timeLeft--;
+    updateTimerLabel();
+    if(timeLeft <= 0){
+      clearInterval(gameTimer);
+      bodyHost.innerHTML = `<div class="banner win">⏹ Time's up! Completed ${snippetsDone} snippet(s) in ${seconds}s.</div>`;
+    }
+  }, 1000);
+}
+
+function runZen(card, pool){
+  let current = pickRandom(pool);
+  let snippetsDone = 0;
+  const counter = document.createElement("div"); counter.className="banner win";
+  counter.textContent = `Zen mode — completed: ${snippetsDone}`;
+  card.appendChild(counter);
+  const bodyHost = document.createElement("div");
+  card.appendChild(bodyHost);
+
+  function loadSnippet(){
+    bodyHost.innerHTML = "";
+    mountTypingEngine(bodyHost, current, ()=>{
+      snippetsDone++;
+      counter.textContent = `Zen mode — completed: ${snippetsDone}`;
+      current = pickRandom(pool, current);
+      setTimeout(loadSnippet, 600);
+    });
+  }
+  loadSnippet();
+}
+
+/* =========================================================
+   MASTER RENDER
+   ========================================================= */
+function renderMain(){
+  if(gameTimer && state.view !== "games"){ clearInterval(gameTimer); gameTimer=null; }
+  if(state.view === "home") renderHome();
+  else if(state.view === "lessons") renderLessons();
+  else if(state.view === "leetcode") renderLeetcode();
+  else if(state.view === "games") renderGames();
+}
+
+function renderAll(){
+  renderTopNav();
+  renderSidebar();
+  renderMain();
+}
+
+renderAll();
+</script>
+</body>
+</html>

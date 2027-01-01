@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SharpType — C# Typing Dojo for SDE Interviews</title>
 <style>
   :root{
@@ -41,7 +42,9 @@
   .codebox .ch.pending{color:#53607a;}
   .codebox .ch.cursor{border-left:2px solid var(--cursor);animation:blink 1s step-end infinite;}
   @keyframes blink{50%{border-color:transparent;}}
-  .hidden-input{position:absolute;opacity:0;pointer-events:none;}
+  .hidden-input{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;}
+  .codebox .ch{scroll-margin:90px 0 60px;}
+  .codebox .ch.nl.cursor::before,.codebox .ch.nl.wrong::before{content:"\21B5";}
   .statsbar{display:flex;gap:18px;margin:14px 0;font-size:13px;color:var(--muted);flex-wrap:wrap;}
   .statsbar b{color:var(--text);font-size:16px;}
   .stat{background:var(--panel2);border:1px solid var(--border);padding:8px 14px;border-radius:8px;}
@@ -61,6 +64,14 @@
   .bigbtn p{margin:0;color:var(--muted);font-size:12.5px;}
   .explain{background:var(--panel2);border-left:3px solid var(--accent2);padding:10px 14px;border-radius:6px;font-size:13px;color:var(--text);margin-bottom:14px;line-height:1.6;}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:20px;}
+  main{min-width:0;}
+  @media (max-width:760px){
+    header{position:static;flex-direction:column;align-items:flex-start;gap:10px;padding:12px;}
+    nav{flex-wrap:wrap;}
+    .layout{flex-direction:column;}
+    aside{width:100%;max-height:220px;border-right:none;border-bottom:1px solid var(--border);}
+    main{padding:14px;}
+  }
   ::-webkit-scrollbar{width:8px;}
   ::-webkit-scrollbar-thumb{background:#2a3545;border-radius:4px;}
 </style>
@@ -92,7 +103,7 @@ namespace SharpType
 {
     class Program
     {
-        // Main is the entry point — execution starts here
+        // Main is the entry point - execution starts here
         static void Main(string[] args)
         {
             Console.WriteLine("Hello, FAANG!"); // prints a line + newline
@@ -113,7 +124,7 @@ char grade = 'A';           // single UTF-16 character, single quotes
 string city = "Hyderabad";  // sequence of chars, double quotes
 var inferred = 42;          // compiler infers the type (int here)
 const double PI = 3.14159;  // constant, cannot be reassigned
-int? nullableAge = null;    // nullable int using ? — can hold null`},
+int? nullableAge = null;    // nullable int using ? - can hold null`},
 {id:"ops",cat:"Fundamentals",title:"Operators",code:
 `int a = 10, b = 3;
 int sum = a + b;        // addition -> 13
@@ -146,7 +157,7 @@ else
     Console.WriteLine("Grade C"); // fallback branch
 }
 
-// switch expression (modern C#) — concise pattern matching
+// switch expression (modern C#) - concise pattern matching
 string result = score switch
 {
     >= 90 => "A",   // pattern with relational operator
@@ -285,7 +296,11 @@ static bool TryParseAge(string input, out int age) // out returns extra value
     return int.TryParse(input, out age);
 }`},
 {id:"classes",cat:"OOP",title:"Classes & Objects",code:
-`public class Employee
+`Employee e = new Employee("Lokesh", 50000); // instantiate with 'new'
+e.GiveRaise(2000);
+
+// Type declarations go after top-level statements
+public class Employee
 {
     // fields store the object's state
     private string name;
@@ -298,7 +313,7 @@ static bool TryParseAge(string input, out int age) // out returns extra value
         this.salary = salary;
     }
 
-    // property with get/set — controlled access to a field
+    // property with get/set - controlled access to a field
     public int Salary
     {
         get { return salary; }
@@ -315,12 +330,16 @@ static bool TryParseAge(string input, out int age) // out returns extra value
     {
         return $"{name} earns {salary}";
     }
+}`},
+{id:"inherit",cat:"OOP",title:"Inheritance & Polymorphism",code:
+`Animal[] animals = { new Dog(), new Cat() };
+foreach (Animal a in animals)
+{
+    Console.WriteLine(a.Speak()); // polymorphism: correct override runs
 }
 
-Employee e = new Employee("Lokesh", 50000); // instantiate with 'new'
-e.GiveRaise(2000);`},
-{id:"inherit",cat:"OOP",title:"Inheritance & Polymorphism",code:
-`public class Animal
+// Type declarations go after top-level statements
+public class Animal
 {
     public virtual string Speak() // virtual = can be overridden
     {
@@ -342,15 +361,16 @@ public class Cat : Animal
     {
         return "Meow!";
     }
-}
-
-Animal[] animals = { new Dog(), new Cat() };
-foreach (Animal a in animals)
-{
-    Console.WriteLine(a.Speak()); // polymorphism: correct override runs
 }`},
 {id:"interfaces",cat:"OOP",title:"Interfaces",code:
-`public interface IShape          // interface defines a contract, no implementation
+`List<IShape> shapes = new List<IShape> { new Rectangle(3, 4), new Circle(2) };
+foreach (IShape s in shapes)
+{
+    Console.WriteLine(s.Area()); // works for any type implementing IShape
+}
+
+// Type declarations go after top-level statements
+public interface IShape          // interface defines a contract, no implementation
 {
     double Area();                // method signature only
     double Perimeter();
@@ -372,12 +392,6 @@ public class Circle : IShape
 
     public double Area() => Math.PI * r * r;
     public double Perimeter() => 2 * Math.PI * r;
-}
-
-List<IShape> shapes = new List<IShape> { new Rectangle(3, 4), new Circle(2) };
-foreach (IShape s in shapes)
-{
-    Console.WriteLine(s.Area()); // works for any type implementing IShape
 }`},
 {id:"exceptions",cat:"Advanced",title:"Exception Handling",code:
 `try
@@ -444,15 +458,7 @@ static async Task Main(string[] args) // Main can itself be async
     await Task.WhenAll(t1, t2);  // waits for both to finish
 }`},
 {id:"generics",cat:"Advanced",title:"Generics",code:
-`// T is a placeholder type, filled in when the class/method is used
-public class Box<T>
-{
-    private T item;
-    public void Put(T newItem) { item = newItem; }
-    public T Get() { return item; }
-}
-
-Box<int> intBox = new Box<int>();   // T becomes int
+`Box<int> intBox = new Box<int>();   // T becomes int
 intBox.Put(42);
 
 Box<string> strBox = new Box<string>(); // T becomes string
@@ -464,7 +470,168 @@ static T Max<T>(T a, T b) where T : IComparable<T>
     return a.CompareTo(b) > 0 ? a : b; // CompareTo returns >0 if a > b
 }
 
-int bigger = Max(3, 7);              // compiler infers T = int`},
+int bigger = Max(3, 7);              // compiler infers T = int
+
+// Type declarations go after top-level statements
+// T is a placeholder type, filled in when the class/method is used
+public class Box<T>
+{
+    private T item;
+    public void Put(T newItem) { item = newItem; }
+    public T Get() { return item; }
+}`},
+];
+
+/* =========================================================
+   DATA: MODERN C# (C# 8 - 14)
+   ========================================================= */
+const MODERN = [
+{id:"toplevel",cat:"Cleaner Code",title:"Top-level Statements & Global Usings (C# 9-10)",code:
+`// Program.cs - no class or Main method needed (C# 9)
+global using System.Text; // applies to every file in the project (C# 10)
+
+Console.WriteLine("Hello from modern C#!");
+
+// Other files can use a file-scoped namespace: one line, no braces
+// namespace SharpType.Services;`},
+{id:"targetnew",cat:"Cleaner Code",title:"Target-typed new & using Declarations",code:
+`Dictionary<string, List<int>> map = new(); // type comes from the left side
+
+// using declaration: disposed automatically at the end of the scope
+using var reader = new StreamReader("data.txt");
+string? line = reader.ReadLine(); // null when the file is empty`},
+{id:"rawstrings",cat:"Cleaner Code",title:"Raw String Literals (C# 11)",code:
+`string name = "Ada";
+
+// Raw strings need no escaping; $$ means {{ }} marks interpolation
+string json = $$"""
+    {
+        "user": "{{name}}",
+        "path": "C:\\\\temp"
+    }
+    """;`},
+{id:"nullable",cat:"Null Safety",title:"Nullable Reference Types",code:
+`string title = "Engineer"; // never expected to be null
+string? nickname = null;   // ? says null is allowed
+
+int length = nickname?.Length ?? 0; // safe access with a fallback
+nickname ??= "Anonymous";           // assign only if currently null
+
+if (nickname is not null)
+{
+    Console.WriteLine(nickname.Length);
+}`},
+{id:"records",cat:"Data Types",title:"Records & with Expressions (C# 9)",code:
+`var a = new Person("Ada", 36);
+var b = a with { Age = 37 };      // copy with one change
+var c = new Person("Ada", 36);
+
+Console.WriteLine(a == c);        // True: compares values
+Console.WriteLine(b);             // Person { Name = Ada, Age = 37 }
+
+var (name, age) = b;              // deconstruct into variables
+
+// Type declarations go after top-level statements
+// A record gets value equality and ToString() for free
+public record Person(string Name, int Age);`},
+{id:"required",cat:"Data Types",title:"init & required Members (C# 9-11)",code:
+`var p = new Product { Name = "Keyboard", Price = 49.99m };
+// p.Price = 10m;  // compile error: init-only property
+
+// Type declarations go after top-level statements
+public class Product
+{
+    public required string Name { get; init; } // must be set on creation
+    public decimal Price { get; init; }        // read-only afterwards
+}`},
+{id:"primary",cat:"Data Types",title:"Primary Constructors (C# 12)",code:
+`// Parameters are usable anywhere inside the class
+public class OrderService(ILogger logger, decimal taxRate)
+{
+    public decimal Total(decimal amount)
+    {
+        logger.Log($"Calculating total for {amount}");
+        return amount * (1 + taxRate);
+    }
+}`},
+{id:"tuples",cat:"Data Types",title:"Tuples & Deconstruction",code:
+`static (int Min, int Max) MinMax(int[] nums)
+{
+    return (nums.Min(), nums.Max()); // return two values at once
+}
+
+var (lo, hi) = MinMax(new[] { 4, 1, 9 });
+(lo, hi) = (hi, lo); // swap without a temp variable`},
+{id:"patterns",cat:"Pattern Matching",title:"Property, Relational & Logical Patterns",code:
+`public record Order(string Country, decimal Total);
+
+static decimal Shipping(Order order) => order switch
+{
+    { Total: >= 100 } => 0m,                  // property pattern
+    { Country: "IN" or "NP" } => 5m,          // logical pattern
+    { Total: > 0 and < 100 } => 12m,          // relational pattern
+    _ => throw new ArgumentException("Empty order")
+};`},
+{id:"listpatterns",cat:"Pattern Matching",title:"List Patterns (C# 11)",code:
+`static string Describe(int[] nums) => nums switch
+{
+    [] => "empty",
+    [var only] => $"one item: {only}",
+    [var first, .., var last] => $"from {first} to {last}"
+};`},
+{id:"collexpr",cat:"Collections",title:"Collection Expressions (C# 12)",code:
+`int[] a = [1, 2, 3];
+List<int> b = [4, 5];
+HashSet<string> tags = ["new", "sale"];
+
+int[] all = [.. a, .. b, 6]; // .. spreads a collection into another
+List<int> empty = [];`},
+{id:"ranges",cat:"Collections",title:"Indices & Ranges (C# 8)",code:
+`int[] nums = [10, 20, 30, 40, 50];
+
+int last = nums[^1];          // 50: ^ counts from the end
+int[] middle = nums[1..4];    // 20, 30, 40 (end is excluded)
+int[] firstTwo = nums[..2];   // 10, 20
+int[] lastTwo = nums[^2..];   // 40, 50`},
+{id:"streams",cat:"Async",title:"Async Streams (C# 8)",code:
+`static async IAsyncEnumerable<int> CountAsync(int limit)
+{
+    for (int i = 1; i <= limit; i++)
+    {
+        await Task.Delay(100); // simulate slow I/O
+        yield return i;        // hand back one value at a time
+    }
+}
+
+await foreach (int n in CountAsync(3))
+{
+    Console.WriteLine(n);
+}`},
+{id:"csharp14",cat:"C# 14",title:"field Keyword & Null-conditional Assignment",code:
+`public class User
+{
+    public string Name
+    {
+        get;
+        set => field = value.Trim(); // field = the hidden backing field
+    } = "";
+}
+
+User? user = FindUser(42);
+user?.Name = "  Grace  "; // assigns only when user is not null`},
+{id:"extensions",cat:"C# 14",title:"Extension Members",code:
+`public static class StringExtensions
+{
+    extension(string text)
+    {
+        public bool IsBlank => string.IsNullOrWhiteSpace(text); // property
+
+        public string Shout() => text.ToUpper() + "!";          // method
+    }
+}
+
+bool blank = "   ".IsBlank;   // True
+string loud = "hi".Shout();   // HI!`},
 ];
 
 /* =========================================================
@@ -582,7 +749,7 @@ public bool IsValidSingleType(string s)
     }
     return best;
 }
-// Tries every possible (start, end) pair — correct but recomputes overlapping sums.`},
+// Tries every possible (start, end) pair - correct but recomputes overlapping sums.`},
   {name:"Kadane's Algorithm (Optimal DP)", complexity:"Time O(n) · Space O(1)", code:
 `public int MaxSubArray(int[] nums)
 {
@@ -591,7 +758,7 @@ public bool IsValidSingleType(string s)
 
     for (int i = 1; i < nums.Length; i++)
     {
-        // Either extend the previous subarray, or start fresh at nums[i] —
+        // Either extend the previous subarray, or start fresh at nums[i] -
         // starting fresh wins when the running sum has gone negative.
         currentSum = Math.Max(nums[i], currentSum + nums[i]);
         bestSum = Math.Max(bestSum, currentSum); // update the global best
@@ -648,7 +815,7 @@ private int Helper(int n, Dictionary<int, int> memo)
 
     return prev1;
 }
-// This is just Fibonacci — no need to store the whole table, two variables suffice.`}
+// This is just Fibonacci - no need to store the whole table, two variables suffice.`}
  ]},
 {id:"binarysearch",cat:"Binary Search",difficulty:"easy",title:"Binary Search",
  tags:["Array","Binary Search"],
@@ -663,7 +830,7 @@ private int Helper(int n, Dictionary<int, int> memo)
     }
     return -1;
 }
-// Ignores the fact the array is sorted — works, but misses the O(log n) requirement.`},
+// Ignores the fact the array is sorted - works, but misses the O(log n) requirement.`},
   {name:"Binary Search (Optimal)", complexity:"Time O(log n) · Space O(1)", code:
 `public int Search(int[] nums, int target)
 {
@@ -687,7 +854,7 @@ private int Helper(int n, Dictionary<int, int> memo)
         }
     }
 
-    return -1; // left > right means the window is empty — target isn't present
+    return -1; // left > right means the window is empty - target isn't present
 }
 // Each comparison halves the search space, giving logarithmic time.`}
  ]},
@@ -710,7 +877,7 @@ private int Helper(int n, Dictionary<int, int> memo)
     }
     return maxProfit;
 }
-// Checks every buy/sell pair — correct, but redundant since j doesn't need i's history.`},
+// Checks every buy/sell pair - correct, but redundant since j doesn't need i's history.`},
   {name:"One Pass (Optimal)", complexity:"Time O(n) · Space O(1)", code:
 `public int MaxProfit(int[] prices)
 {
@@ -770,7 +937,7 @@ private bool IsAnagram(string a, string b)
     Array.Sort(ca); Array.Sort(cb);           // sort both, compare char-by-char
     return new string(ca) == new string(cb);
 }
-// Compares every string against every other string — quadratic in the input size.`},
+// Compares every string against every other string - quadratic in the input size.`},
   {name:"Hash Map with Sorted Key (Optimal)", complexity:"Time O(n · k log k) · Space O(n · k)", code:
 `public List<List<string>> GroupAnagrams(string[] strs)
 {
@@ -868,7 +1035,7 @@ private void Sink(char[][] grid, int r, int c, int rows, int cols)
     }
     return islands;
 }
-// Avoids recursion depth issues on huge grids — uses an explicit queue instead of the call stack.`}
+// Avoids recursion depth issues on huge grids - uses an explicit queue instead of the call stack.`}
  ]},
 {id:"topkfreq",cat:"Heap",difficulty:"medium",title:"Top K Frequent Elements",
  tags:["Array","Hash Map","Heap","Bucket Sort"],
@@ -917,7 +1084,7 @@ private void Sink(char[][] grid, int r, int c, int rows, int cols)
     }
     return result;
 }
-// We never need to fully sort n items — only maintain the best k seen so far.`}
+// We never need to fully sort n items - only maintain the best k seen so far.`}
  ]},
 {id:"courseschedule",cat:"Graphs",difficulty:"medium",title:"Course Schedule",
  tags:["Graph","Topological Sort","BFS","Cycle Detection"],
@@ -1106,7 +1273,7 @@ private bool HasCycle(int node, List<int>[] graph, int[] state)
         }
     }
 }
-// Dictionary gives O(1) key lookup; doubly linked list gives O(1) reordering — together, O(1) everything.`}
+// Dictionary gives O(1) key lookup; doubly linked list gives O(1) reordering - together, O(1) everything.`}
  ]},
 ];
 
@@ -1114,8 +1281,9 @@ private bool HasCycle(int node, List<int>[] graph, int[] state)
    STATE
    ========================================================= */
 const state = {
-  view: "home",        // home | lessons | leetcode | games
+  view: "home",        // home | lessons | modern | leetcode | games
   lessonId: LESSONS[0].id,
+  modernId: MODERN[0].id,
   problemId: PROBLEMS[0].id,
   approachIdx: 0,
   gameMode: null,
@@ -1128,7 +1296,9 @@ function fmtPct(n){ return isFinite(n) ? n.toFixed(1) : "0.0"; }
    TYPING ENGINE
    ========================================================= */
 function mountTypingEngine(container, codeStr, onComplete){
-  const typed = { text: "", startTime: null, errors: 0, finished:false };
+  // auto = positions filled in by auto-indent; they never count towards the score
+  const typed = { text: "", startTime: null, errors: 0, finished:false, auto:new Set() };
+  const focusInput = ()=> input.focus({preventScroll:true});
 
   const codebox = document.createElement("div");
   codebox.className = "codebox";
@@ -1169,7 +1339,8 @@ function mountTypingEngine(container, codeStr, onComplete){
         span.classList.add("pending");
       }
       if(i === typed.text.length) span.classList.add("cursor");
-      span.textContent = ch === "\n" ? "\n" : ch;
+      if(ch === "\n") span.classList.add("nl");
+      span.textContent = ch;
       codebox.appendChild(span);
     }
     const pct = Math.min(100, (typed.text.length / codeStr.length) * 100);
@@ -1177,12 +1348,22 @@ function mountTypingEngine(container, codeStr, onComplete){
     updateStats();
   }
 
+  function counts(){
+    let correct = 0, total = 0;
+    for(let i=0;i<typed.text.length;i++){
+      if(typed.auto.has(i)) continue;
+      total++;
+      if(typed.text[i] === codeStr[i]) correct++;
+    }
+    return {correct, total};
+  }
+
   function updateStats(){
-    let elapsedMin = typed.startTime ? (Date.now() - typed.startTime) / 60000 : 0;
-    if(elapsedMin <= 0) elapsedMin = 1/60000;
-    const correctChars = [...typed.text].filter((c,i)=> c === codeStr[i]).length;
-    const wpm = (correctChars / 5) / elapsedMin;
-    const acc = typed.text.length ? (correctChars / typed.text.length) * 100 : 100;
+    // at least one second, so the first keystroke does not show a huge WPM
+    const elapsedMin = typed.startTime ? Math.max(Date.now() - typed.startTime, 1000) / 60000 : 1;
+    const {correct, total} = counts();
+    const wpm = (correct / 5) / elapsedMin;
+    const acc = total ? (correct / total) * 100 : 100;
     statsBar.innerHTML = `
       <div class="stat">WPM <b>${fmtPct(wpm)}</b></div>
       <div class="stat">Accuracy <b>${fmtPct(acc)}%</b></div>
@@ -1192,38 +1373,68 @@ function mountTypingEngine(container, codeStr, onComplete){
     return {wpm, acc};
   }
 
-  function handleInput(e){
+  function handleInput(){
     if(typed.finished) return;
     if(!typed.startTime) typed.startTime = Date.now();
 
-    const val = input.value;
-    if(val.length > typed.text.length){
-      const newChar = val[val.length-1];
-      if(newChar !== codeStr[typed.text.length]) typed.errors++;
+    const prev = typed.text.length;
+    let val = input.value.slice(0, codeStr.length);
+    for(let i=prev;i<val.length;i++){
+      if(val[i] !== codeStr[i]) typed.errors++;
     }
+    // auto-indent after a correctly typed Enter
+    if(val.length === prev+1 && val[prev] === "\n" && codeStr[prev] === "\n"){
+      while(codeStr[val.length] === " "){ typed.auto.add(val.length); val += " "; }
+    }
+    typed.auto.forEach(i=>{ if(i >= val.length) typed.auto.delete(i); });
+    input.value = val;
     typed.text = val;
+    render();
 
     if(typed.text.length >= codeStr.length){
-      typed.text = typed.text.slice(0, codeStr.length);
       typed.finished = true;
       input.blur();
       const stats = updateStats();
       banner.className = "banner win";
       banner.textContent = `Complete! ${fmtPct(stats.wpm)} WPM · ${fmtPct(stats.acc)}% accuracy`;
       if(onComplete) onComplete(stats);
+      return;
     }
-    render();
+    codebox.querySelector(".cursor").scrollIntoView({block:"nearest"});
   }
 
+  const caretToEnd = ()=> input.setSelectionRange(input.value.length, input.value.length);
   input.addEventListener("input", handleInput);
+  input.addEventListener("focus", caretToEnd);
+  input.addEventListener("paste", e=> e.preventDefault());
+  input.addEventListener("drop", e=> e.preventDefault());
   input.addEventListener("keydown", (e)=>{
-    if(e.key === "Tab"){ e.preventDefault(); input.value += "    "; handleInput(); }
+    // typing is append-only: keep the caret at the end
+    if(/^(Arrow|Home$|End$|Page)/.test(e.key) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="a")){
+      e.preventDefault(); return;
+    }
+    caretToEnd();
+    if(e.key === "Tab"){
+      e.preventDefault();
+      let n = 0;
+      while(n < 4 && codeStr[typed.text.length + n] === " ") n++;
+      if(n){ input.value += " ".repeat(n); handleInput(); }
+    } else if(e.key === "Backspace" && !typed.finished && typed.auto.has(typed.text.length-1)){
+      // one Backspace removes the whole auto-indent and the Enter before it
+      e.preventDefault();
+      let end = typed.text.length;
+      while(typed.auto.has(end-1)) end--;
+      input.value = typed.text.slice(0, end-1);
+      handleInput();
+    }
   });
-  codebox.addEventListener("click", ()=> input.focus());
+  codebox.addEventListener("click", focusInput);
+  codebox.addEventListener("keydown", focusInput);
   resetBtn.addEventListener("click", ()=>{
-    typed.text=""; typed.startTime=null; typed.errors=0; typed.finished=false;
+    typed.text=""; typed.startTime=null; typed.errors=0; typed.finished=false; typed.auto.clear();
     input.value=""; banner.textContent=""; banner.className="";
-    render(); input.focus();
+    render(); focusInput();
+    codebox.scrollIntoView({block:"nearest"});
   });
 
   const wrap = document.createElement("div");
@@ -1238,9 +1449,9 @@ function mountTypingEngine(container, codeStr, onComplete){
   container.appendChild(actions);
 
   render();
-  setTimeout(()=> input.focus(), 50);
+  setTimeout(focusInput, 50);
 
-  return { focus: ()=>input.focus() };
+  return { focus: focusInput, counts, isFinished: ()=>typed.finished };
 }
 
 /* =========================================================
@@ -1251,6 +1462,7 @@ function renderTopNav(){
   const tabs = [
     {id:"home", label:"Home"},
     {id:"lessons", label:"Typing Lessons"},
+    {id:"modern", label:"Modern C#"},
     {id:"leetcode", label:"LeetCode Practice"},
     {id:"games", label:"Games"},
   ];
@@ -1259,7 +1471,7 @@ function renderTopNav(){
     const b = document.createElement("button");
     b.textContent = t.label;
     if(state.view === t.id) b.classList.add("active");
-    b.onclick = ()=>{ state.view = t.id; renderAll(); };
+    b.onclick = ()=>{ state.view = t.id; state.search = ""; renderAll(); };
     nav.appendChild(b);
   });
 }
@@ -1269,27 +1481,30 @@ function renderTopNav(){
    ========================================================= */
 function renderSidebar(){
   const sb = document.getElementById("sidebar");
+  const scrollTop = sb.scrollTop;
   sb.innerHTML = "";
 
-  if(state.view === "lessons"){
+  if(state.view === "lessons" || state.view === "modern"){
+    const list = state.view === "modern" ? MODERN : LESSONS;
+    const idKey = state.view === "modern" ? "modernId" : "lessonId";
     const search = document.createElement("input");
     search.className = "search";
     search.placeholder = "Search lessons...";
     search.value = state.search;
-    search.oninput = (e)=>{ state.search = e.target.value; renderSidebar(); };
+    search.oninput = onSearch;
     sb.appendChild(search);
 
-    const cats = [...new Set(LESSONS.map(l=>l.cat))];
+    const cats = [...new Set(list.map(l=>l.cat))];
     cats.forEach(cat=>{
-      const items = LESSONS.filter(l=>l.cat===cat && l.title.toLowerCase().includes(state.search.toLowerCase()));
+      const items = list.filter(l=>l.cat===cat && l.title.toLowerCase().includes(state.search.toLowerCase()));
       if(!items.length) return;
       const h = document.createElement("div"); h.className="cat"; h.textContent=cat;
       sb.appendChild(h);
       items.forEach(l=>{
         const d = document.createElement("div");
-        d.className = "item" + (l.id===state.lessonId ? " active":"");
+        d.className = "item" + (l.id===state[idKey] ? " active":"");
         d.textContent = l.title;
-        d.onclick = ()=>{ state.lessonId = l.id; renderAll(); };
+        d.onclick = ()=>{ state[idKey] = l.id; renderAll(); };
         sb.appendChild(d);
       });
     });
@@ -1300,7 +1515,7 @@ function renderSidebar(){
     search.className = "search";
     search.placeholder = "Search problems...";
     search.value = state.search;
-    search.oninput = (e)=>{ state.search = e.target.value; renderSidebar(); };
+    search.oninput = onSearch;
     sb.appendChild(search);
 
     const cats = [...new Set(PROBLEMS.map(p=>p.cat))];
@@ -1324,9 +1539,21 @@ function renderSidebar(){
   if(state.view === "home" || state.view === "games"){
     sb.innerHTML = `<div class="cat">Stats</div>
       <div class="item">Lessons available: ${LESSONS.length}</div>
+      <div class="item">Modern C# lessons: ${MODERN.length}</div>
       <div class="item">LeetCode problems: ${PROBLEMS.length}</div>
       <div class="item">Total code approaches: ${PROBLEMS.reduce((a,p)=>a+p.approaches.length,0)}</div>`;
   }
+  sb.scrollTop = scrollTop;
+}
+
+// the sidebar is rebuilt on each keystroke, so give the search box its focus back
+function onSearch(e){
+  const pos = e.target.selectionStart;
+  state.search = e.target.value;
+  renderSidebar();
+  const box = document.querySelector("#sidebar .search");
+  box.focus();
+  box.setSelectionRange(pos, pos);
 }
 
 /* =========================================================
@@ -1344,6 +1571,7 @@ function renderHome(){
   const grid = document.createElement("div"); grid.className="toplevel";
   const cards = [
     {id:"lessons", h:"Typing Lessons", d:"C# fundamentals: variables, loops, OOP, LINQ, async/await — every line explained in comments as you type it."},
+    {id:"modern", h:"Modern C#", d:"Records, pattern matching, primary constructors, collection expressions and more, from C# 8 to C# 14."},
     {id:"leetcode", h:"LeetCode Practice", d:"Brute force → optimal → most optimized, in C#, with complexity analysis and inline reasoning for every line."},
     {id:"games", h:"Speed Games", d:"60-second sprints and endless zen mode to push your WPM and accuracy on real code."},
   ];
@@ -1362,7 +1590,8 @@ function renderHome(){
 function renderLessons(){
   const main = document.getElementById("main");
   main.innerHTML = "";
-  const lesson = LESSONS.find(l=>l.id===state.lessonId) || LESSONS[0];
+  const list = state.view === "modern" ? MODERN : LESSONS;
+  const lesson = list.find(l=>l.id===(state.view === "modern" ? state.modernId : state.lessonId)) || list[0];
 
   const h = document.createElement("h2"); h.textContent = lesson.title;
   main.appendChild(h);
@@ -1451,12 +1680,12 @@ function renderGames(){
   main.appendChild(card);
 
   if(state.gameMode === "sprint60"){
-    runSprint(card, 60, LESSONS.map(l=>l.code));
+    runSprint(card, 60, [...LESSONS, ...MODERN].map(l=>l.code));
   } else if(state.gameMode === "zen"){
-    runZen(card, LESSONS.map(l=>l.code));
+    runZen(card, [...LESSONS, ...MODERN].map(l=>l.code));
   } else if(state.gameMode === "boss"){
     const bossSnips = PROBLEMS.map(p=>p.approaches[p.approaches.length-1].code);
-    runSprint(card, 90, bossSnips, true);
+    runSprint(card, 90, bossSnips);
   }
 }
 
@@ -1466,9 +1695,9 @@ function pickRandom(arr, exclude){
   return choice;
 }
 
-function runSprint(card, seconds, pool, isBoss){
+function runSprint(card, seconds, pool){
   let timeLeft = seconds;
-  let totalCorrectChars = 0, totalTyped = 0, snippetsDone = 0;
+  let totalCorrect = 0, totalTyped = 0, snippetsDone = 0, engine = null;
   let current = pickRandom(pool);
 
   const timerEl = document.createElement("div");
@@ -1483,16 +1712,21 @@ function runSprint(card, seconds, pool, isBoss){
   }
   updateTimerLabel();
 
+  function addCounts(){
+    const c = engine.counts();
+    totalCorrect += c.correct;
+    totalTyped += c.total;
+  }
+
   function loadSnippet(){
+    if(timeLeft <= 0 || !bodyHost.isConnected) return;
     bodyHost.innerHTML = "";
-    mountTypingEngine(bodyHost, current, (stats)=>{
+    engine = mountTypingEngine(bodyHost, current, ()=>{
       snippetsDone++;
-      totalCorrectChars += Math.round((stats.acc/100) * current.length);
-      totalTyped += current.length;
-      if(timeLeft > 0){
-        current = pickRandom(pool, current);
-        setTimeout(loadSnippet, 500);
-      }
+      addCounts();
+      updateTimerLabel();
+      current = pickRandom(pool, current);
+      setTimeout(loadSnippet, 500);
     });
   }
   loadSnippet();
@@ -1503,7 +1737,10 @@ function runSprint(card, seconds, pool, isBoss){
     updateTimerLabel();
     if(timeLeft <= 0){
       clearInterval(gameTimer);
-      bodyHost.innerHTML = `<div class="banner win">⏹ Time's up! Completed ${snippetsDone} snippet(s) in ${seconds}s.</div>`;
+      if(!engine.isFinished()) addCounts(); // include the unfinished snippet
+      const wpm = (totalCorrect / 5) / (seconds / 60);
+      const acc = totalTyped ? (totalCorrect / totalTyped) * 100 : 0;
+      bodyHost.innerHTML = `<div class="banner win">⏹ Time's up! ${fmtPct(wpm)} WPM · ${fmtPct(acc)}% accuracy · ${snippetsDone} snippet(s) completed in ${seconds}s.</div>`;
     }
   }, 1000);
 }
@@ -1535,7 +1772,7 @@ function runZen(card, pool){
 function renderMain(){
   if(gameTimer && state.view !== "games"){ clearInterval(gameTimer); gameTimer=null; }
   if(state.view === "home") renderHome();
-  else if(state.view === "lessons") renderLessons();
+  else if(state.view === "lessons" || state.view === "modern") renderLessons();
   else if(state.view === "leetcode") renderLeetcode();
   else if(state.view === "games") renderGames();
 }
